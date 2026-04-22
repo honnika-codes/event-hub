@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Booking Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Include html2pdf via CDN for real-looking PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <h1>Event Booking Hub</h1>
+        </div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="#home" class="nav-link" data-target="home-section">Home</a></li>
+                <li><a href="#events" class="nav-link" data-target="events-section">Events</a></li>
+                <li id="nav-my-tickets" style="display: none;"><a href="#my-tickets" class="nav-link" data-target="tickets-section">My Tickets</a></li>
+                <li id="nav-admin" style="display: none;"><a href="#admin" class="nav-link" data-target="admin-section">Admin Dashboard</a></li>
+            </ul>
+        </nav>
+        <div class="auth-buttons">
+            <button id="theme-toggle" class="btn-outline" style="margin-right: 1rem; padding: 0.5rem; border-radius: 50%;"><i data-lucide="sun"></i></button>
+            <a href="login.html" id="btn-login-nav" class="btn-outline nav-link-custom" style="display:inline-block; padding:0.8rem 1.5rem; text-decoration:none; color:inherit; font-weight:600; border-radius:8px; border:1px solid rgba(255,255,255,0.2); text-align:center;">Login</a>
+            <button id="btn-logout-nav" class="btn-outline" style="display: none;">Logout</button>
+        </div>
+    </header>
+
+    <div class="marquee-container">
+        <marquee behavior="scroll" direction="left" scrollamount="10">
+            🔥 Special Offer: Get 20% off on all Music Festivals this Summer! | 🌟 Early bird tickets for Tech Conference 2026 are now live! | 🚀 Register now and start booking your favorite events!
+        </marquee>
+    </div>
+
+    <main>
+        <!-- Home Section -->
+        <section id="home-section" class="page-section active">
+            <div class="hero">
+                <h2>Experience the Extraordinary</h2>
+                <p>Discover and book tickets to the best events, conferences, and festivals around the globe.</p>
+                <button class="btn-primary btn-large nav-link" data-target="events-section">Explore Events</button>
+            </div>
+            
+            <h3 style="text-align:center; font-size: 2rem; margin-top:3rem;">Featured Upcoming Events</h3>
+            <div class="events-grid" id="featured-events-container">
+                <!-- Events populated by JS -->
+            </div>
+        </section>
+
+        <!-- Events Section -->
+        <section id="events-section" class="page-section" style="display: none;">
+            <div class="section-header">
+                <h2>All Events</h2>
+                <div class="filters">
+                    <div class="search-box">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="event-search" placeholder="Search events...">
+                    </div>
+                    <select id="category-filter">
+                        <option value="All">All Categories</option>
+                        <option value="Tech">Tech</option>
+                        <option value="Music">Music</option>
+                        <option value="Business">Business</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Art">Art</option>
+                        <option value="Wellness">Wellness</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Food & Drink">Food & Drink</option>
+                        <option value="Education">Education</option>
+                    </select>
+                </div>
+            </div>
+            <div class="events-grid" id="all-events-container">
+                <!-- Events populated by JS -->
+            </div>
+        </section>
+
+        <!-- My Tickets Section -->
+        <section id="tickets-section" class="page-section" style="display: none;">
+            <h2>My Tickets</h2>
+            <div class="tickets-grid" id="my-tickets-container">
+                <!-- User tickets populated by JS -->
+            </div>
+        </section>
+
+        <!-- Admin Section -->
+        <section id="admin-section" class="page-section" style="display: none;">
+            <h2>Admin Dashboard - All Bookings</h2>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>User</th>
+                        <th>Event</th>
+                        <th>Quantity</th>
+                        <th>Total Price</th>
+                        <th>Booking Date</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-table-body">
+                    <!-- Data populated by JS -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Authentication moved to login.html -->
+    </main>
+
+    <!-- Receipt Modal -->
+    <div class="modal-overlay" id="receipt-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-receipt">&times;</button>
+            <div id="receipt-print">
+                <h1>Event Booking Hub - Official Receipt</h1>
+                <hr style="margin-bottom: 1rem; border: 1px solid #e2e8f0;">
+                <p><strong>Receipt #:</strong> <span id="r-id"></span></p>
+                <p><strong>Date:</strong> <span id="r-date"></span></p>
+                <br>
+                <h3>Event Details</h3>
+                <p><strong>Event:</strong> <span id="r-event"></span></p>
+                <p><strong>Location:</strong> <span id="r-location"></span></p>
+                <p><strong>Time:</strong> <span id="r-time"></span></p>
+                <br>
+                <h3>Payment Details</h3>
+                <p><strong>Quantity:</strong> <span id="r-qty"></span></p>
+                <p><strong>Price per ticket:</strong> $<span id="r-price"></span></p>
+                <h2 style="color: var(--success); margin-top: 1rem;">Total Paid: $<span id="r-total"></span></h2>
+                <br>
+                <p style="font-size: 0.9rem; color: #64748b; text-align: center; margin-top: 2rem;">Thank you for your purchase! Please present this receipt at the entrance.</p>
+            </div>
+            <button class="btn-primary form-btn" id="download-pdf-btn">Download PDF Receipt</button>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

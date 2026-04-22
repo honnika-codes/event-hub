@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Booking Hub - Login & Register</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: var(--bg-color);
+        }
+        .success-msg {
+            color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div style="position: absolute; top: 1rem; right: 1rem;">
+        <button id="theme-toggle" class="btn-outline" style="padding: 0.5rem; border-radius: 50%;"><i data-lucide="sun"></i></button>
+    </div>
+
+    <div class="auth-container">
+        <div class="form-container" style="margin: 0; width: 100%; max-width: 500px;">
+            <div style="text-align: center; margin-bottom: 1rem;">
+                <i data-lucide="user-circle" style="width: 48px; height: 48px; color: var(--primary-accent);"></i>
+            </div>
+            <h2 id="form-title">Welcome Back</h2>
+            <p style="text-align:center; color: var(--text-secondary); margin-bottom: 2rem;" id="form-subtitle">Event Booking Hub Portal</p>
+            
+            <div id="success-message" class="success-msg">
+                Successfully registered! Please login below.
+            </div>
+
+            <form id="auth-form">
+                <div id="username-group" class="form-group" style="display: none;">
+                    <label>Username</label>
+                    <input type="text" id="username" placeholder="Choose a username">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" required placeholder="Enter your email">
+                    <p class="error-msg" id="email-error">Invalid email format.</p>
+                </div>
+                <div class="form-group" style="position: relative;">
+                    <label>Password</label>
+                    <input type="password" id="password" required placeholder="Enter your password" style="padding-right: 40px;">
+                    <button type="button" id="toggle-password" style="position: absolute; right: 10px; top: 38px; background: none; border: none; color: var(--text-secondary); cursor: pointer;">
+                        <i data-lucide="eye" id="eye-icon"></i>
+                    </button>
+                    <p class="error-msg" id="password-error">Password must be at least 8 characters long.</p>
+                </div>
+                <div class="form-group admin-toggle-group" id="admin-login-group">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="is-admin-login" style="width: auto;">
+                        Log in as Admin
+                    </label>
+                </div>
+                <div class="form-group admin-toggle-group" id="admin-register-group" style="display: none;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="is-admin-register" style="width: auto;">
+                        Register as Admin
+                    </label>
+                </div>
+                
+                <p class="error-msg" id="main-auth-error"></p>
+                <button type="submit" class="btn-primary form-btn" id="auth-submit-btn">Login</button>
+            </form>
+            
+            <div class="toggle-form" id="toggle-form-container">
+                Don't have an account? <span id="toggle-auth-mode">Register</span>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="index.html" style="color: var(--text-secondary); text-decoration: none; font-size: 0.9rem;">&larr; Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            let isRegisterMode = false;
+            const authForm = document.getElementById('auth-form');
+            const toggleAuthModeBtn = document.getElementById('toggle-auth-mode');
+            const formTitle = document.getElementById('form-title');
+            const usernameGroup = document.getElementById('username-group');
+            const adminLoginGroup = document.getElementById('admin-login-group');
+            const adminRegisterGroup = document.getElementById('admin-register-group');
+            const authSubmitBtn = document.getElementById('auth-submit-btn');
+            const successMessage = document.getElementById('success-message');
+
+            // Theme logic
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            let currentTheme = localStorage.getItem('theme') || 'dark';
+            
+            function updateThemeUI() {
+                document.documentElement.setAttribute('data-theme', currentTheme);
+                const themeIcon = themeToggleBtn.querySelector('i, svg');
+                if (themeIcon) {
+                    themeIcon.setAttribute('data-lucide', currentTheme === 'dark' ? 'sun' : 'moon');
+                    lucide.createIcons();
+                }
+            }
+            updateThemeUI();
+
+            themeToggleBtn.addEventListener('click', () => {
+                currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                localStorage.setItem('theme', currentTheme);
+                updateThemeUI();
+            });
+
+            const toggleContainer = document.getElementById('toggle-form-container');
+            toggleContainer.addEventListener('click', (e) => {
+                if (e.target.id === 'toggle-auth-mode') {
+                    isRegisterMode = !isRegisterMode;
+                    if (isRegisterMode) {
+                        successMessage.style.display = 'none';
+                        formTitle.textContent = 'Create an Account';
+                        usernameGroup.style.display = 'block';
+                        adminLoginGroup.style.display = 'none';
+                        adminRegisterGroup.style.display = 'block';
+                        authSubmitBtn.textContent = 'Register';
+                        toggleContainer.innerHTML = `Already have an account? <span id="toggle-auth-mode">Login</span>`;
+                    } else {
+                        formTitle.textContent = 'Welcome Back';
+                        usernameGroup.style.display = 'none';
+                        adminLoginGroup.style.display = 'block';
+                        adminRegisterGroup.style.display = 'none';
+                        authSubmitBtn.textContent = 'Login';
+                        toggleContainer.innerHTML = `Don't have an account? <span id="toggle-auth-mode">Register</span>`;
+                    }
+                    clearErrors();
+                }
+            });
+
+            // Password Toggle Logic
+            const togglePasswordBtn = document.getElementById('toggle-password');
+            const passwordInput = document.getElementById('password');
+            togglePasswordBtn.addEventListener('click', () => {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                
+                const eyeIcon = togglePasswordBtn.querySelector('i');
+                if (type === 'text') {
+                    eyeIcon.setAttribute('data-lucide', 'eye-off');
+                } else {
+                    eyeIcon.setAttribute('data-lucide', 'eye');
+                }
+                lucide.createIcons();
+            });
+
+            function clearErrors() {
+                document.getElementById('email-error').style.display = 'none';
+                document.getElementById('password-error').style.display = 'none';
+                document.getElementById('main-auth-error').style.display = 'none';
+                document.getElementById('main-auth-error').textContent = '';
+            }
+
+            authForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearErrors();
+                successMessage.style.display = 'none';
+
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const mainError = document.getElementById('main-auth-error');
+
+                let isValid = true;
+
+                if (!/\S+@\S+\.\S+/.test(email)) {
+                    document.getElementById('email-error').style.display = 'block';
+                    isValid = false;
+                }
+                if (password.length < 8) {
+                    document.getElementById('password-error').style.display = 'block';
+                    isValid = false;
+                }
+
+                if (!isValid) return;
+
+                if (isRegisterMode) {
+                    const username = document.getElementById('username').value;
+                    const role = document.getElementById('is-admin-register').checked ? 'admin' : 'user';
+                    try {
+                        const res = await fetch('/api/register', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ username, email, password, role })
+                        });
+                        const data = await res.json();
+                        if (res.ok) {
+                            // Show success message and switch to login
+                            successMessage.style.display = 'block';
+                            document.getElementById('toggle-auth-mode').click();
+                            // Clear form
+                            document.getElementById('password').value = '';
+                        } else {
+                            mainError.textContent = data.error;
+                            mainError.style.display = 'block';
+                        }
+                    } catch (err) {
+                        mainError.textContent = 'Server error.';
+                        mainError.style.display = 'block';
+                    }
+                } else {
+                    const isAdminLogin = document.getElementById('is-admin-login').checked;
+                    try {
+                        const res = await fetch('/api/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ email, password, isAdminLogin })
+                        });
+                        const data = await res.json();
+                        if (res.ok) {
+                            window.location.href = 'index.html';
+                        } else {
+                            mainError.textContent = data.error;
+                            mainError.style.display = 'block';
+                        }
+                    } catch (err) {
+                        mainError.textContent = 'Server error.';
+                        mainError.style.display = 'block';
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
